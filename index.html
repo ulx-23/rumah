@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forest Rain Retreat — Immersive 3D Forest House</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Minimalist In-World HUD -->
+    <div id="hud" class="hidden">
+      <div id="top-status">
+        <div class="status-dot" id="weather-dot"></div>
+        <span id="status-weather">Rain</span>
+        <span class="status-sep">•</span>
+        <span id="status-zone">Hutan Pinus</span>
+      </div>
+
+      <div id="quick-weather-bar" title="Tekan 1-5 untuk ubah cuaca cepat atau Esc untuk pengaturan">
+        <span class="qw-hint">[1] Light Rain</span>
+        <span class="qw-hint">[2] Rain</span>
+        <span class="qw-hint">[3] Heavy Rain</span>
+        <span class="qw-hint">[4] After Rain</span>
+        <span class="qw-hint">[5] Clear</span>
+      </div>
+
+      <div id="reticle">
+        <div class="reticle-ring"></div>
+        <div class="reticle-core"></div>
+      </div>
+
+      <div id="interact-prompt" class="hidden">
+        <span class="key-badge">E</span>
+        <span id="interact-label">Interaksi</span>
+      </div>
+
+      <div id="sit-banner" class="hidden">
+        <span>Sedang duduk bersantai — Gerakkan mouse untuk melihat sekeliling • Tekan <b>E</b> atau <b>Space</b> untuk berdiri</span>
+      </div>
+
+      <div id="flower-card" class="hidden">
+        <div class="flower-card-tag">INSPEKSI BOTANI</div>
+        <h3 id="flower-card-title">Bunga Lili Putih</h3>
+        <p id="flower-card-desc">Kelopak segar dengan embun hujan yang berkilau.</p>
+        <div class="flower-card-hint">Tekan <b>E</b> atau bergerak untuk keluar dari tampilan dekat</div>
+      </div>
+
+      <div id="controls-bar">
+        <span><b>WASD</b> Jalan</span>
+        <span><b>Shift</b> Lari</span>
+        <span><b>Mouse</b> Lihat</span>
+        <span><b>Space</b> Lompat</span>
+        <span><b>E</b> Interaksi</span>
+        <span><b>Esc</b> Pengaturan</span>
+      </div>
+    </div>
+
+    <!-- Main / Pause Menu Overlay -->
+    <div id="menu-overlay">
+      <div class="menu-shell">
+        <div class="brand-header">
+          <div class="brand-eyebrow">IMMERSIVE 3D SANCTUARY</div>
+          <h1 class="brand-title">Forest Rain Retreat</h1>
+          <p class="brand-subtitle" id="menu-subtitle">
+            Rumah kayu hangat di tengah hutan pinus yang tenang, dengan simulasi hujan dinamis dan interior interaktif.
+          </p>
+        </div>
+
+        <div class="menu-layout">
+          <!-- Primary Navigation -->
+          <nav class="menu-nav">
+            <button id="btn-play" class="nav-btn primary-play">
+              <span class="btn-title" id="play-btn-text">Play / Mulai</span>
+              <span class="btn-sub">Jelajahi hutan &amp; masuk ke rumah</span>
+            </button>
+            <button class="nav-btn tab-btn active" data-tab="tab-weather">
+              <span class="btn-title">Weather Settings</span>
+              <span class="btn-sub">Hujan, transisi reda &amp; sinar matahari</span>
+            </button>
+            <button class="nav-btn tab-btn" data-tab="tab-audio">
+              <span class="btn-title">Audio Settings</span>
+              <span class="btn-sub">Spatial 3D audio &amp; keseimbangan suara</span>
+            </button>
+            <button class="nav-btn tab-btn" data-tab="tab-graphics">
+              <span class="btn-title">Graphics Settings</span>
+              <span class="btn-sub">Kualitas visual &amp; sensitivitas mouse</span>
+            </button>
+            <button id="btn-exit" class="nav-btn exit-btn">
+              <span class="btn-title">Exit</span>
+              <span class="btn-sub">Kembali ke kamera sinematik hutan</span>
+            </button>
+          </nav>
+
+          <!-- Settings Panels -->
+          <div class="menu-panel-area">
+            <!-- Weather Panel -->
+            <section id="tab-weather" class="settings-panel active">
+              <h2>Weather Settings</h2>
+              <p class="panel-note">
+                Pilih suasana cuaca. Transisi berlangsung secara halus dan alami — termasuk efek tanah basah, genangan air, kabut, burung berkicau, dan sinar matahari setelah hujan berhenti.
+              </p>
+
+              <div class="weather-grid">
+                <button class="weather-choice active" data-weather="rain">
+                  <span class="wc-name">Rain</span>
+                  <span class="wc-desc">Hujan tenang &amp; kabut hutan lembut</span>
+                </button>
+                <button class="weather-choice" data-weather="heavy_rain">
+                  <span class="wc-name">Heavy Rain</span>
+                  <span class="wc-desc">Hujan deras, angin &amp; gemuruh petir</span>
+                </button>
+                <button class="weather-choice" data-weather="light_rain">
+                  <span class="wc-name">Light Rain</span>
+                  <span class="wc-desc">Gerimis tipis yang menenangkan</span>
+                </button>
+                <button class="weather-choice" data-weather="after_rain">
+                  <span class="wc-name">After Rain</span>
+                  <span class="wc-desc">Sinar matahari, embun, burung &amp; kupu-kupu</span>
+                </button>
+                <button class="weather-choice" data-weather="clear">
+                  <span class="wc-name">Clear Weather</span>
+                  <span class="wc-desc">Langit cerah keemasan di hutan segar</span>
+                </button>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">Siklus Cuaca Dinamis Otomatis</div>
+                  <div class="toggle-sub">Cuaca berganti perlahan dari hujan ke cerah setelah hujan</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chk-auto-weather" />
+                  <span class="slider-toggle"></span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Audio Panel -->
+            <section id="tab-audio" class="settings-panel">
+              <h2>Audio Settings</h2>
+              <p class="panel-note">
+                Audio spasial 3D beradaptasi otomatis ketika Anda masuk ke dalam rumah, membuka jendela, atau mendekati perapian dan televisi.
+              </p>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="vol-rain">Volume Hujan</label>
+                  <span id="val-vol-rain">80%</span>
+                </div>
+                <input type="range" id="vol-rain" min="0" max="100" value="80" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="vol-wind">Volume Angin</label>
+                  <span id="val-vol-wind">70%</span>
+                </div>
+                <input type="range" id="vol-wind" min="0" max="100" value="70" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="vol-fire">Volume Perapian</label>
+                  <span id="val-vol-fire">85%</span>
+                </div>
+                <input type="range" id="vol-fire" min="0" max="100" value="85" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="vol-env">Volume Lingkungan (Burung, Daun, Tetesan Atap, Langkah)</label>
+                  <span id="val-vol-env">80%</span>
+                </div>
+                <input type="range" id="vol-env" min="0" max="100" value="80" />
+              </div>
+            </section>
+
+            <!-- Graphics Panel -->
+            <section id="tab-graphics" class="settings-panel">
+              <h2>Graphics &amp; Control Settings</h2>
+              <p class="panel-note">
+                Sesuaikan kualitas pencahayaan PBR, bayangan lembut, bloom sinematik, dan sensitivitas pandangan.
+              </p>
+
+              <div class="quality-label" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Kualitas Grafis (HD CAS Optimized)</span>
+                <span id="perf-readout" style="color:var(--accent-amber); font-size:11.5px; font-weight:600;">-- FPS</span>
+              </div>
+              <div class="quality-grid">
+                <button class="quality-choice" data-quality="low">Low</button>
+                <button class="quality-choice" data-quality="medium">HD Ringan</button>
+                <button class="quality-choice active" data-quality="high">High HD</button>
+                <button class="quality-choice" data-quality="ultra">Ultra</button>
+              </div>
+
+              <div class="slider-group" style="margin-top: 22px;">
+                <div class="slider-header">
+                  <label for="mouse-sens">Sensitivitas Mouse</label>
+                  <span id="val-mouse-sens">1.0x</span>
+                </div>
+                <input type="range" id="mouse-sens" min="20" max="250" value="100" />
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Splash while generating high-res PBR maps -->
+    <div id="loading-screen">
+      <div class="loader-inner">
+        <div class="loader-eyebrow">FOREST RAIN RETREAT</div>
+        <div class="loader-title">Menyiapkan Dunia Hutan &amp; Kabin Kayu...</div>
+        <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
